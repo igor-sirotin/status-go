@@ -1,0 +1,37 @@
+name: Benchmark (GHA experiment)
+on:
+  push:
+    branches: [bench-gha-experiment]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    name: bench ${{ matrix.ref }} \#${{ matrix.rep }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [4409303754f8896b8c4a2baba754d855a468f0af, 55382ae48b0bf5c0e3b7955bc0ed98987148ac87]
+        rep: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: status-im/status-go
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - name: Runner info
+        run: |
+          nproc; lscpu | grep -E 'Model name|^CPU\(s\)'; free -g; df -h /
+      - name: Benchmark
+        env:
+          BUILD_ID: ${{ github.run_id }}-${{ matrix.rep }}
+        run: |
+          export FUNCTIONAL_TESTS_DOCKER_UID=$(id -u)
+          ./scripts/run_benchmark.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: bench-${{ matrix.ref }}-${{ matrix.rep }}
+          path: test/functional/.results/
