@@ -27,6 +27,7 @@ jobs:
       - name: Benchmark
         env:
           BUILD_ID: ${{ github.run_id }}-${{ matrix.rep }}
+          WAKU_IMAGE: wakuorg/nwaku:v0.39.2
         run: |
           export FUNCTIONAL_TESTS_DOCKER_UID=$(id -u)
           ./scripts/run_benchmark.sh
