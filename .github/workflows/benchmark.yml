@@ -36,3 +36,4 @@ jobs:
         with:
           name: bench-${{ matrix.ref }}-${{ matrix.rep }}
           path: test/functional/.results/
+          include-hidden-files: true
